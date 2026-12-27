@@ -349,7 +349,8 @@
     }
     function announceVerdict() {
       playGavelSound();
-      showStamp(`القرار غير القابل للطعن (إلا بكيف ART): ${cases[idx].verdict}`);
+      showStamp(`القرار غير القابل للطعن (إلا بكيف ART): ${cases[idx].verdict}`);<button class="btn-gold" onclick="issueFinalVerdict()">إصدار الحكم النهائي</button>
+<button class="btn-ghost" onclick="hideFinalVerdict()">إخفاء الحكم</button>
     }
     function stopTimer() {
       clearInterval(timerId); timerId = null;
