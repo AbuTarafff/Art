@@ -414,7 +414,40 @@
     function restoreDefaults() {
       cases = structuredClone(DEFAULT_CASES);
       idx = 0; persistCases(); resetRound();
-    }
+    }function issueFinalVerdict() {
+  const banner = document.getElementById('verdictBanner');
+  const title = document.getElementById('verdictTitle');
+  const sub = document.getElementById('verdictSub');
+  if (!banner || !title || !sub) return;
+
+  const out = typeof inn !== 'undefined' ? inn : 0;
+  const caught = typeof gui !== 'undefined' ? gui : 0;
+  const caseVerdict = (typeof cases !== 'undefined' && cases[idx]?.verdict) ? cases[idx].verdict : '';
+
+  banner.classList.remove('guilty', 'innocent');
+
+  if (caught > out) {
+    banner.classList.add('guilty');
+    title.textContent = 'الحكم النهائي: متلبّس رسمياً';
+    sub.textContent = `أغلبية الشات حسمت القضية (${caught} مقابل ${out}) — القرار غير قابل للطعن.`;
+  } else if (out > caught) {
+    banner.classList.add('innocent');
+    title.textContent = 'الحكم النهائي: طلع منها';
+    sub.textContent = `الشات برّأ الساحة (${out} مقابل ${caught}) — تسجّل في سجل النجاة.`;
+  } else {
+    title.textContent = 'الحكم النهائي: تعادل ومحاولة إضافية';
+    sub.textContent = caseVerdict
+      ? `النتيجة متعادلة (${out} - ${caught}) — حكم القضية المسجل: ${caseVerdict}.`
+      : `النتيجة متعادلة (${out} - ${caught}) — القاضي يفتح جولة فاصلة.`;
+  }
+
+  banner.classList.add('show');
+}
+
+function hideFinalVerdict() {
+  const banner = document.getElementById('verdictBanner');
+  if (banner) banner.classList.remove('show', 'guilty', 'innocent');
+}
     render();
   </script>
 </body>
