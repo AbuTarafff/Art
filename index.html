@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محكمة ART العليا للتفاهات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0e0e12;
+      --bg-card: #1a1922;
+      --bg-soft: #242230;
+      --accent-gold: #f5c542;
+      --innocent: #22c55e;
+      --guilty: #ff3b5c;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #1d1a2c 0%, var(--bg-main) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 22px;
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img {
+      width: 62px; height: 62px; object-fit: cover;
+      border-radius: 14px; border: 2px solid var(--accent-gold);
+    }
+    h1 { margin: 0; font-size: 1.55rem; color: var(--accent-gold); font-weight: 900; }
+    .sub { margin: 2px 0 0; color: var(--text-muted); font-size: 0.92rem; }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    #timerBox {
+      font-size: 1.65rem; font-weight: 900; color: var(--accent-gold);
+      background: var(--bg-main); padding: 6px 16px; border-radius: 12px;
+      border: 1px solid rgba(245, 197, 66, 0.5); min-width: 84px; text-align: center;
+    }
+    .card {
+      margin-top: 18px; padding: 24px; background: var(--bg-card);
+      border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { color: var(--accent-gold); font-weight: 800; font-size: 0.95rem; }
+    .case-title { margin: 8px 0 6px; font-size: 1.5rem; font-weight: 900; }
+    .case-desc { margin: 0; color: var(--text-muted); line-height: 1.7; }
+
+    .clues { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+    .clue {
+      background: var(--bg-soft); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 14px; min-height: 92px;
+    }
+    .clue.surprise { border-color: rgba(245, 197, 66, 0.55); background: rgba(245, 197, 66, 0.08); }
+    .clue-head { font-weight: 800; color: var(--accent-gold); margin-bottom: 6px; font-size: 0.92rem; }
+    .clue-body { color: var(--text-main); font-size: 0.95rem; line-height: 1.6; }
+
+    .vote-bar {
+      display: flex; height: 32px; border-radius: 999px; overflow: hidden;
+      background: #2b2938; margin: 20px 0 10px; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .bar-inn { background: var(--innocent); width: 50%; transition: width 0.25s ease; }
+    .bar-gui { background: var(--guilty); width: 50%; transition: width 0.25s ease; }
+    .vote-labels { display: flex; justify-content: space-between; font-weight: 800; font-size: 1rem; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+    button {
+      font-family: inherit; font-weight: 800; border: 0; border-radius: 11px;
+      padding: 10px 15px; cursor: pointer; font-size: 0.92rem; transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-inn { background: var(--innocent); color: #052e16; }
+    .btn-gui { background: var(--guilty); color: #fff; }
+    .btn-gold { background: var(--accent-gold); color: #181406; }
+    .btn-ghost { background: var(--bg-soft); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); }
+
+    .stamp {
+      margin-top: 18px; padding: 16px 18px; border-radius: 14px; display: none;
+      background: rgba(245, 197, 66, 0.14); border: 2px dashed var(--accent-gold);
+      font-size: 1.05rem; font-weight: 800; line-height: 1.7;
+    }
+    .shake { animation: shakeAnim 0.42s ease; }
+    .flash { animation: flashAnim 0.55s ease; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    @keyframes flashAnim {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 59, 92, 0); }
+      50% { box-shadow: 0 0 38px rgba(255, 59, 92, 0.75); }
+    }
+
+    .hidden-panel .controls,
+    .hidden-panel .manager-toggle-wrap { display: none; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      width: min(680px, 96vw); background: var(--bg-card); border-radius: 16px;
+      padding: 20px; border: 1px solid rgba(245, 197, 66, 0.45); max-height: 90vh; overflow: auto;
+    }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.9rem; font-weight: 800; color: var(--accent-gold); }
+    .field input, .field textarea {
+      width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+      background: var(--bg-main); color: var(--text-main); padding: 10px; font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand">
+        <img src="art-logo.png" alt="ART" onerror="this.style.display='none'" />
+        <div>
+          <h1>محكمة ART العليا للتفاهات</h1>
+          <p class="sub">العدل أحياناً… والضحك غالباً</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <div id="timerBox">60</div>
+        <button class="btn-ghost" onclick="togglePanel()">إخفاء/إظهار التحكم</button>
+      </div>
+    </header>
+
+    <section class="card" id="stageCard">
+      <div class="meta-row">
+        <span class="badge" id="caseMeta"></span>
+        <span class="badge" id="clueCount"></span>
+      </div>
+      <h2 class="case-title" id="caseTitle"></h2>
+      <p class="case-desc" id="caseDesc"></p>
+
+      <div class="clues" id="cluesGrid"></div>
+
+      <div class="vote-bar">
+        <div class="bar-inn" id="barInn"></div>
+        <div class="bar-gui" id="barGui"></div>
+      </div>
+      <div class="vote-labels">
+        <span id="lblInn">طلع منها: 0</span>
+        <span id="lblGui">متلبّس رسمياً: 0</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn-inn" onclick="vote('inn', 1)">+1 طلع منها</button>
+        <button class="btn-inn" onclick="vote('inn', 5)">+5 طلع منها</button>
+        <button class="btn-gui" onclick="vote('gui', 1)">+1 متلبّس رسمياً</button>
+        <button class="btn-gui" onclick="vote('gui', 5)">+5 متلبّس رسمياً</button>
+        <button class="btn-ghost" onclick="revealNextClue()">كشف دليل</button>
+        <button class="btn-gold" onclick="revealSurprise()">الدليل اللي يودّي في داهية</button>
+        <button class="btn-gui" onclick="triggerObjection()">اعتراض! كلام فاضي</button>
+        <button class="btn-gold" onclick="announceVerdict()">القرار غير القابل للطعن</button>
+        <button class="btn-ghost" onclick="toggleTimer()" id="timerBtn">بدء العدّاد</button>
+        <button class="btn-ghost" onclick="resetRound()">تصفير الجولة</button>
+        <button class="btn-ghost" onclick="nextCase()">القضية التالية</button>
+      </div>
+
+      <div class="manager-toggle-wrap controls" style="margin-top:10px;">
+        <button class="btn-ghost" onclick="openModal()">إضافة قضية / JSON</button>
+        <button class="btn-ghost" onclick="exportJson()">تصدير JSON</button>
+        <button class="btn-ghost" onclick="restoreDefaults()">استعادة الافتراضي</button>
+      </div>
+
+      <div class="stamp" id="stampBox"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;color:var(--accent-gold);">إضافة قضية جديدة</h3>
+      <div class="field"><label>عنوان القضية</label><input id="fTitle" placeholder="مثال: سحب على الكلتش في آخر ثانية" /></div>
+      <div class="field"><label>ملخص الواقعة</label><textarea id="fDesc" rows="2"></textarea></div>
+      <div class="field"><label>الدليل 1</label><input id="fClue1" /></div>
+      <div class="field"><label>الدليل 2</label><input id="fClue2" /></div>
+      <div class="field"><label>الدليل اللي يودّي في داهية</label><input id="fSurprise" /></div>
+      <div class="field"><label>القرار النهائي</label><input id="fVerdict" /></div>
+      <div class="controls">
+        <button class="btn-gold" onclick="saveNewCase()">حفظ القضية</button>
+        <button class="btn-ghost" onclick="closeModal()">إغلاق</button>
+      </div>
+      <hr style="border-color:rgba(255,255,255,0.1);margin:16px 0;" />
+      <div class="field">
+        <label>استيراد / تعديل JSON كامل</label>
+        <textarea id="fJson" rows="7"></textarea>
+      </div>
+      <button class="btn-ghost" onclick="applyJson()">تطبيق JSON</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "art_tribunal_cases_v1";
+    const DEFAULT_CASES = [
+      {
+        title: "سرقة آخر قطعة بيتزا في الديسكورد",
+        desc: "المتهم قال إنه أخذها عشان ما تبرد، والباقون كانوا يكتبون في الشات.",
+        clues: ["صوت مايك مفتوح وقت المضغ.", "الجبنة مطّت على الكيبورد."],
+        surprise: "صورة الكرتون فاضي والاسم مكتوب بالقلم.",
+        verdict: "متلبّس رسمياً ويعوّض الشات بوجبة في الجيم الجاي (إلا بكيف ART)."
+      },
+      {
+        title: "رمي القنبلة على خويه بدافع المزاح",
+        desc: "النتيجة: السكواد كامل طاح في ثانية والكلتش تبخّر.",
+        clues: ["قال «خوذها» بدون تحذير.", "الضحكة بدأت قبل الانفجار."],
+        surprise: "سجل القتل باسمه وهو يرفع «طلع منها».",
+        verdict: "طلع منها بالواسطة لأن اللقطة صارت تيك توك."
+      },
+      {
+        title: "عذر النت فصل وأنا أونلاين",
+        desc: "انقطع الصوت فجأة أول ما بدأ الهجوم، ورجع بعد نهاية الجيم.",
+        clues: ["البنق كان طبيعي قبلها.", "التحميل كان شغال بأقصى سرعة."],
+        surprise: "كان يرد على رسائل في نفس الثانية.",
+        verdict: "متلبّس رسمياً مع إيقاف تنفيذ العذر."
+      }
+    ];
+
+    let cases = loadCases();
+    let idx = 0, inn = 0, gui = 0, revealedClues = 0, surpriseShown = false;
+    let sec = 60, timerId = null, audioCtx = null;
+
+    function loadCases() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(DEFAULT_CASES);
+      } catch { return structuredClone(DEFAULT_CASES); }
+    }
+    function persistCases() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cases)); }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function playTone(freq, dur, type = "sawtooth", gainVal = 0.14, delay = 0) {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur);
+    }
+    function playObjectionSound() { playTone(520, 0.18, "square", 0.14, 0); playTone(760, 0.28, "sawtooth", 0.16, 0.14); }
+    function playGavelSound() { playTone(150, 0.22, "triangle", 0.25, 0); playTone(95, 0.35, "sine", 0.28, 0.18); }
+
+    function render() {
+      const c = cases[idx];
+      document.getElementById("caseMeta").textContent = `قضية رقم ${idx + 1} من ${cases.length}`;
+      document.getElementById("clueCount").textContent = `الأدلة المكشوفة: ${revealedClues} / ${c.clues.length}`;
+      document.getElementById("caseTitle").textContent = c.title;
+      document.getElementById("caseDesc").textContent = c.desc;
+
+      const grid = document.getElementById("cluesGrid");
+      grid.innerHTML = "";
+      c.clues.forEach((txt, i) => {
+        const div = document.createElement("div");
+        div.className = "clue";
+        div.innerHTML = `<div class="clue-head">دليل ${i + 1}</div><div class="clue-body">${i < revealedClues ? txt : "مخفي — اضغط «كشف دليل»"}</div>`;
+        grid.appendChild(div);
+      });
+      const sur = document.createElement("div");
+      sur.className = "clue surprise";
+      sur.innerHTML = `<div class="clue-head">الدليل اللي يودّي في داهية</div><div class="clue-body">${surpriseShown ? c.surprise : "مخفي — بانتظار اللحظة القاتلة"}</div>`;
+      grid.appendChild(sur);
+
+      const total = inn + gui;
+      const pInn = total ? Math.round((inn / total) * 100) : 50;
+      document.getElementById("barInn").style.width = pInn + "%";
+      document.getElementById("barGui").style.width = (100 - pInn) + "%";
+      document.getElementById("lblInn").textContent = `طلع منها: ${inn}`;
+      document.getElementById("lblGui").textContent = `متلبّس رسمياً: ${gui}`;
+      document.getElementById("timerBox").textContent = sec;
+    }
+
+    function showStamp(text) {
+      const box = document.getElementById("stampBox");
+      box.style.display = "block";
+      box.textContent = text;
+    }
+    function vote(side, n) { if (side === "inn") inn += n; else gui += n; render(); }
+    function revealNextClue() {
+      if (revealedClues < cases[idx].clues.length) revealedClues++;
+      render();
+    }
+    function revealSurprise() { surpriseShown = true; playTone(310, 0.25, "triangle", 0.16, 0); render(); }
+    function triggerObjection() {
+      const card = document.getElementById("stageCard");
+      card.classList.remove("shake", "flash");
+      void card.offsetWidth;
+      card.classList.add("shake", "flash");
+      playObjectionSound();
+      showStamp("اعتراض! كلام فاضي — المحامي يطلب إعادة النظر.");
+    }
+    function announceVerdict() {
+      playGavelSound();
+      showStamp(`القرار غير القابل للطعن (إلا بكيف ART): ${cases[idx].verdict}`);
+    }
+    function stopTimer() {
+      clearInterval(timerId); timerId = null;
+      document.getElementById("timerBtn").textContent = "بدء العدّاد";
+    }
+    function toggleTimer() {
+      if (timerId) return stopTimer();
+      if (sec <= 0) sec = 60;
+      document.getElementById("timerBtn").textContent = "إيقاف العدّاد";
+      timerId = setInterval(() => {
+        sec--;
+        document.getElementById("timerBox").textContent = sec;
+        if (sec <= 0) {
+          stopTimer();
+          playGavelSound();
+          showStamp("انتهى الوقت! الشات يحكم الآن.");
+        }
+      }, 1000);
+    }
+    function resetRound() {
+      stopTimer();
+      inn = 0; gui = 0; revealedClues = 0; surpriseShown = false; sec = 60;
+      document.getElementById("stampBox").style.display = "none";
+      render();
+    }
+    function nextCase() { idx = (idx + 1) % cases.length; resetRound(); }
+    function togglePanel() { document.getElementById("app").classList.toggle("hidden-panel"); }
+
+    function openModal() {
+      document.getElementById("fJson").value = JSON.stringify(cases, null, 2);
+      document.getElementById("modalBackdrop").style.display = "grid";
+    }
+    function closeModal() { document.getElementById("modalBackdrop").style.display = "none"; }
+    function saveNewCase() {
+      const title = fTitle.value.trim();
+      if (!title) return;
+      cases.push({
+        title,
+        desc: fDesc.value.trim() || "قضية مستعجلة من الشات.",
+        clues: [fClue1.value.trim() || "دليل أولي.", fClue2.value.trim() || "شهادة شاهد عيان."],
+        surprise: fSurprise.value.trim() || "لقطة مسرّبة من البث.",
+        verdict: fVerdict.value.trim() || "متلبّس رسمياً."
+      });
+      persistCases();
+      idx = cases.length - 1;
+      fTitle.value = fDesc.value = fClue1.value = fClue2.value = fSurprise.value = fVerdict.value = "";
+      closeModal(); resetRound();
+    }
+    function applyJson() {
+      try {
+        const parsed = JSON.parse(fJson.value);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error();
+        cases = parsed; idx = 0; persistCases(); closeModal(); resetRound();
+      } catch { alert("صيغة JSON غير صحيحة."); }
+    }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(cases, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "art-cases.json"; a.click();
+    }
+    function restoreDefaults() {
+      cases = structuredClone(DEFAULT_CASES);
+      idx = 0; persistCases(); resetRound();
+    }
+    render();
+  </script>
+</body>
+</html>
