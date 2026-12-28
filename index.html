@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>محكمة ART العليا للتفاهات</title>
+  <title>محكمة ART العليا</title>
   <style>
     :root {
       --bg-main: #0e0e13;
@@ -14,6 +14,7 @@
       --accent-gold: #f5c542;
       --innocent: #22c55e;
       --guilty: #ff3b5c;
+      --suspect: #60a5fa;
       --border: rgba(255, 255, 255, 0.12);
     }
 
@@ -28,7 +29,7 @@
       min-height: 100vh;
     }
 
-    .wrap { max-width: 1040px; margin: 0 auto; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -43,11 +44,7 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
 
     .brand img {
       width: 64px;
@@ -61,11 +58,7 @@
     h1 { margin: 0; font-size: 1.45rem; color: var(--accent-gold); }
     .sub { margin: 3px 0 0; color: var(--text-muted); font-size: 0.92rem; }
 
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     #timerBox {
       min-width: 72px;
@@ -77,6 +70,18 @@
       background: #101018;
       border: 1px solid rgba(245, 197, 66, 0.5);
       color: var(--accent-gold);
+    }
+
+    #timerBox.danger {
+      color: #fff;
+      background: rgba(255, 59, 92, 0.25);
+      border-color: var(--guilty);
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
     }
 
     .verdict-banner {
@@ -107,6 +112,15 @@
     .verdict-banner.guilty .verdict-title { color: var(--guilty); }
     .verdict-banner.innocent .verdict-title { color: var(--innocent); }
     .verdict-sub { color: var(--text-muted); font-size: 0.95rem; }
+    .verdict-quote {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(245, 197, 66, 0.35);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 600;
+      font-style: italic;
+    }
 
     .card {
       margin-top: 16px;
@@ -116,12 +130,7 @@
       border: 1px solid var(--border);
     }
 
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 
     .badge {
       padding: 5px 11px;
@@ -133,11 +142,11 @@
     }
 
     .case-title { margin: 4px 0 8px; font-size: 1.5rem; }
-    .case-desc { margin: 0 0 16px; color: var(--text-muted); line-height: 1.6; }
+    .case-desc { margin: 0 0 16px; color: var(--text-muted); line-height: 1.65; white-space: pre-line; }
 
     .clues {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -148,12 +157,66 @@
       background: var(--bg-panel);
       border: 1px dashed rgba(245, 197, 66, 0.35);
       color: var(--text-muted);
-      min-height: 60px;
+      min-height: 82px;
+      line-height: 1.55;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .clue:hover { transform: translateY(-2px); }
+    .clue.revealed { border-style: solid; color: var(--text-main); }
+    .clue.inspected { border-color: var(--accent-gold); background: rgba(245, 197, 66, 0.08); }
+    .clue-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-gold);
     }
 
-    .clue.revealed {
-      border-style: solid;
-      color: var(--text-main);
+    .suspects-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+    .suspects-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--suspect);
+      margin-bottom: 10px;
+    }
+    .suspects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .suspect-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+    }
+    .suspect-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .suspect-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .suspect-fill {
+      height: 100%;
+      background: var(--suspect);
+      transition: width 0.25s ease;
     }
 
     .surprise-box {
@@ -165,6 +228,7 @@
       border: 1px solid var(--accent-gold);
       color: var(--accent-gold);
       font-weight: 700;
+      line-height: 1.55;
     }
 
     #stampBox {
@@ -177,6 +241,22 @@
       text-align: center;
       font-weight: 800;
       color: var(--accent-gold);
+    }
+
+    .case-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .case-picker select {
+      flex: 1 1 220px;
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-family: inherit;
     }
 
     .scores-row {
@@ -195,7 +275,7 @@
       overflow: hidden;
       display: flex;
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .bar-inn { background: var(--innocent); transition: width 0.25s ease; }
@@ -225,7 +305,11 @@
     .btn-inn { background: var(--innocent); color: #06210f; border: none; }
     .btn-gui { background: var(--guilty); color: #fff; border: none; }
     .btn-gold { background: var(--accent-gold); color: #1b1400; border: none; }
+    .btn-blue { background: var(--suspect); color: #071629; border: none; }
     .btn-ghost { background: transparent; color: var(--text-muted); }
+
+    body.obs-mode #controlPanel,
+    body.obs-mode .obs-hide { display: none !important; }
 
     .backdrop {
       display: none;
@@ -238,7 +322,7 @@
     }
 
     .modal {
-      width: min(680px, 96vw);
+      width: min(720px, 96vw);
       background: var(--bg-card);
       padding: 20px;
       border-radius: 16px;
@@ -268,35 +352,56 @@
       <div class="brand">
         <img src="art-logo.png.JPG" alt="ART" onerror="this.style.display='none'" />
         <div>
-          <h1>محكمة ART العليا للتفاهات</h1>
+          <h1>محكمة ART العليا</h1>
           <p class="sub">العدل أحياناً... والضحك غالباً</p>
         </div>
       </div>
       <div class="top-right">
         <div id="timerBox">60</div>
-        <button class="btn-ghost" onclick="togglePanel()">إخفاء / إظهار التحكم</button>
+        <button class="btn-gold obs-hide" id="obsBtn" onclick="toggleObsMode()">وضع OBS</button>
+        <button class="btn-ghost obs-hide" onclick="togglePanel()">إخفاء / إظهار التحكم</button>
       </div>
     </header>
 
     <div class="verdict-banner" id="verdictBanner">
       <div class="verdict-title" id="verdictTitle"></div>
       <div class="verdict-sub" id="verdictSub"></div>
+      <div class="verdict-quote" id="verdictQuote"></div>
     </div>
 
     <section class="card" id="stageCard">
       <div class="meta-row">
         <span class="badge" id="caseMeta">القضية 1</span>
         <span class="badge" id="clueCount">الأدلة: 0/3</span>
+        <span class="badge" id="inspectHint">اضغط على الدليل للفحص العميق</span>
       </div>
       <h2 class="case-title" id="caseTitle"></h2>
       <p class="case-desc" id="caseDesc"></p>
 
       <div class="clues" id="cluesGrid"></div>
+
+      <div class="suspects-box">
+        <div class="suspects-title">تصويت المشتبه بهم (1 / 2 / 3)</div>
+        <div class="suspects-grid" id="suspectsGrid"></div>
+      </div>
+
       <div class="surprise-box" id="surpriseBox"></div>
       <div id="stampBox"></div>
     </section>
 
     <section class="card" id="controlPanel">
+      <div class="case-picker">
+        <select id="caseSelect" onchange="goToCase(this.value)"></select>
+        <button onclick="openEditModal()">تعديل القضية</button>
+        <button onclick="duplicateCurrentCase()">تكرار</button>
+        <button class="btn-gui" onclick="deleteCurrentCase()">حذف</button>
+      </div>
+
+      <div class="field">
+        <label>حيثيات / كلمة القاضي ART الفورية (تظهر مع الحكم)</label>
+        <input id="judgeNoteInput" type="text" placeholder="اكتب جملة القاضي على الهواء قبل الضغط على الحكم..." />
+      </div>
+
       <div class="scores-row">
         <span id="innLabel">طلع منها: 0</span>
         <span id="guiLabel">متلبّس رسمياً: 0</span>
@@ -314,9 +419,16 @@
         <button class="btn-gui" onclick="addVote('gui', 1)">+1 متلبّس رسمياً</button>
         <button class="btn-gui" onclick="addVote('gui', 5)">+5 متلبّس رسمياً</button>
 
-        <button class="span-2" onclick="revealClue()">كشف دليل</button>
+        <button class="btn-blue" onclick="addSuspectVote(0, 1)">+1 مشتبه (1)</button>
+        <button class="btn-blue" onclick="addSuspectVote(1, 1)">+1 مشتبه (2)</button>
+        <button class="btn-blue span-2" onclick="addSuspectVote(2, 1)">+1 مشتبه (3)</button>
+
+        <button class="span-2" onclick="revealClue()">كشف / فحص الدليل التالي</button>
         <button class="btn-gold span-2" onclick="revealSurprise()">الدليل اللي يودّي في داهية</button>
         <button class="btn-gui span-2" onclick="announceVerdict()">اعتراض! كلام فاضي</button>
+
+        <button class="btn-gold span-2" onclick="judgeDecree('guilty')">قرار القاضي ART: متلبّس رسمياً</button>
+        <button class="btn-inn span-2" onclick="judgeDecree('innocent')">قرار القاضي ART: طلع منها</button>
 
         <button class="btn-gold" onclick="issueFinalVerdict()">إصدار الحكم النهائي</button>
         <button class="btn-ghost" onclick="hideFinalVerdict()">إخفاء الحكم</button>
@@ -327,7 +439,7 @@
         <button onclick="resetRound()">تصفير الجولة</button>
         <button onclick="nextCase()">القضية التالية</button>
 
-        <button onclick="openModal()">إضافة قضية / JSON</button>
+        <button onclick="openNewModal()">إضافة قضية / JSON</button>
         <button onclick="exportJson()">تصدير JSON</button>
         <button class="span-2" onclick="restoreDefaults()">استعادة الافتراضي</button>
       </div>
@@ -336,14 +448,18 @@
 
   <div class="backdrop" id="modalBackdrop">
     <div class="modal">
-      <h3>إضافة قضية جديدة أو تعديل JSON</h3>
+      <h3 id="modalTitle">إضافة قضية جديدة أو تعديل JSON</h3>
       <div class="field">
         <label>عنوان القضية</label>
-        <input id="fTitle" type="text" placeholder="مثال: سحب على الموعد 3 ساعات" />
+        <input id="fTitle" type="text" placeholder="اكتب عنوان قضيتك" />
       </div>
       <div class="field">
         <label>وصف القضية</label>
         <textarea id="fDesc" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>أسماء المشتبه بهم (3 مفصولة بفاصلة)</label>
+        <input id="fSuspects" type="text" placeholder="طارق، نورة، بدر" />
       </div>
       <div class="field">
         <label>الدليل الأول</label>
@@ -358,19 +474,23 @@
         <input id="fClue3" type="text" />
       </div>
       <div class="field">
+        <label>فحوصات الأدلة (3 أسطر أو مفصولة بـ |)</label>
+        <input id="fInspections" type="text" placeholder="فحص 1 | فحص 2 | فحص 3" />
+      </div>
+      <div class="field">
         <label>الدليل المفاجئ</label>
         <input id="fSurprise" type="text" />
       </div>
       <div class="field">
-        <label>حكم القضية المسجل</label>
-        <input id="fVerdict" type="text" placeholder="متلبّس رسمياً" />
+        <label>حكم القاضي / الحيثيات</label>
+        <input id="fVerdict" type="text" placeholder="حكم عليه القاضي ART وقراره صحيح مهما كان" />
       </div>
       <div class="field">
         <label>JSON القضايا</label>
         <textarea id="fJson" rows="6"></textarea>
       </div>
       <div class="modal-actions">
-        <button class="btn-gold" onclick="saveNewCase()">حفظ القضية</button>
+        <button class="btn-gold" onclick="saveCaseForm()">حفظ القضية</button>
         <button onclick="applyJson()">تطبيق JSON</button>
         <button class="btn-ghost" onclick="closeModal()">إغلاق</button>
       </div>
@@ -378,62 +498,91 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "art_tribunal_cases_v1";
+    const CASES_KEY = "art_tribunal_cases_v2";
+    const SESSION_KEY = "art_tribunal_session_v1";
+
     const DEFAULT_CASES = [
       {
-        title: "الرد بعد أسبوع بـ «توني أشوفها»",
-        desc: "المتهم ترك الرسالة مقروءة 7 أيام ثم عاد بكامل البرود.",
-        clues: ["الإشعار كان مفعّلاً", "نزل ستوري في نفس اليوم", "الرد جاء بعد منتصف الليل"],
-        surprise: "لقطة شاشة تثبت أنه كتب «جاري الكتابة...» ثم اختفى.",
-        verdict: "متلبّس رسمياً"
-      },
-      {
-        title: "«أنا في الطريق» وهو باقي في السرير",
-        desc: "ادّعى أنه وصل عند الباب بينما موقعه لم يتحرك.",
-        clues: ["السيارة لم تُشغّل", "طلب قهوة في الطريق", "تأخر 45 دقيقة"],
-        surprise: "صوت المكيف في الخلفية يفضح الغرفة.",
-        verdict: "متلبّس رسمياً"
+        title: "اللغز في الكأس الأخيرة",
+        desc: "منتصف الليل في مكتب سالم (مالك شركة ألعاب). انطفأت الكهرباء 5 دقائق، ولما رجعت كان سالم مغمىً عليه وفلاشة كود اللعبة مختفية.\nالمشتبه بهم: 1. طارق (المبرمج) — 2. نورة (المسؤولة المالية) — 3. بدر (المصمم).",
+        suspects: ["طارق (المبرمج)", "نورة (المسؤولة المالية)", "بدر (المصمم)"],
+        clues: [
+          "أ — القهوة: كوب مكسور وقهوة باردة على الكيبورد.",
+          "ب — الساعة: متوقفة عند 12:04.",
+          "ج — الكمبيوتر: رسالة مقطوعة «لا تثق في...» على البطارية."
+        ],
+        inspections: [
+          "فحص القهوة: باردة تماماً رغم ادعاء التحضير الحديث، وبدر يبرر تأخره 10 دقائق مع الأمن.",
+          "فحص الساعة: لم تنكسر؛ البطارية أُزيلت يدوياً ووضعت في جيب المكتب لتشتيت الوقت.",
+          "فحص الكمبيوتر: آخر حركة كانت محاولة مسح سجل التحويلات البنكية."
+        ],
+        surprise: "د — البصمات والفحوصات: لا بصمات لنورة على المكتب لأنها كانت ترتدي قفازات خفيفة، وقفازها الأيمن مبلل بسائل بني رغم ادعائها أنها لم تتحرك من الكرسي. الحل: نورة هي الفاعلة.",
+        verdict: "حكم عليه القاضي ART وقراره صحيح مهما كان — الفاعلة نورة: أوقعت الكوب أثناء سحب الفلاشة لإخفاء التحويلات البنكية."
       }
     ];
 
     function loadCases() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(CASES_KEY);
         const parsed = raw ? JSON.parse(raw) : null;
         if (Array.isArray(parsed) && parsed.length) return parsed;
       } catch (_) {}
       return structuredClone(DEFAULT_CASES);
     }
 
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     let cases = loadCases();
-    let idx = 0;
-    let inn = 0;
-    let gui = 0;
-    let revealedClues = 0;
-    let surpriseShown = false;
-    let sec = 60;
+    const savedSession = loadSession();
+
+    let idx = savedSession?.idx ?? 0;
+    let inn = savedSession?.inn ?? 0;
+    let gui = savedSession?.gui ?? 0;
+    let suspectVotes = Array.isArray(savedSession?.suspectVotes) ? savedSession.suspectVotes : [0, 0, 0];
+    let clueStates = Array.isArray(savedSession?.clueStates) ? savedSession.clueStates : [0, 0, 0]; // 0 مخفي، 1 ظاهر، 2 مفحوص
+    let surpriseShown = Boolean(savedSession?.surpriseShown);
+    let sec = savedSession?.sec ?? 60;
+    let editIndex = null;
     let timerId = null;
 
     function persistCases() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
+      localStorage.setItem(CASES_KEY, JSON.stringify(cases));
     }
 
-    function playGavelSound() {
+    function persistSession() {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        idx, inn, gui, suspectVotes, clueStates, surpriseShown, sec
+      }));
+    }
+
+    function playTone(freqStart, freqEnd, duration = 0.28, type = "triangle", volume = 0.32) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(150, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + 0.25);
-        gain.gain.setValueAtTime(0.35, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration + 0.03);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.3);
+        osc.stop(ctx.currentTime + duration + 0.05);
       } catch (_) {}
     }
+
+    function playGavelSound() { playTone(150, 48, 0.28, "triangle", 0.35); }
+    function playOverrideSound() { playTone(220, 62, 0.42, "sawtooth", 0.22); }
+    function playConfirmSound() { playTone(320, 520, 0.24, "sine", 0.25); }
+    function playTickSound() { playTone(780, 640, 0.09, "square", 0.08); }
 
     function showStamp(text) {
       const box = document.getElementById("stampBox");
@@ -441,37 +590,78 @@
       box.style.display = "block";
     }
 
+    function getJudgeNote() {
+      return document.getElementById("judgeNoteInput")?.value.trim() || "";
+    }
+
     function announceVerdict() {
-      playGavelSound();
-      showStamp("حكم محكمة ART: القرار غير قابل للطعن");
+      playOverrideSound();
+      showStamp("حكم عليه القاضي ART وقراره صحيح مهما كان");
       issueFinalVerdict();
+    }
+
+    function judgeDecree(side) {
+      const banner = document.getElementById("verdictBanner");
+      const title = document.getElementById("verdictTitle");
+      const sub = document.getElementById("verdictSub");
+      const quote = document.getElementById("verdictQuote");
+      if (!banner || !title || !sub) return;
+
+      const customNote = getJudgeNote();
+      const caseNote = cases?.[idx]?.verdict || "";
+      const isOverride = (side === "guilty" && inn > gui) || (side === "innocent" && gui > inn);
+      if (isOverride) playOverrideSound();
+      else playConfirmSound();
+
+      banner.classList.remove("guilty", "innocent");
+
+      if (side === "guilty") {
+        banner.classList.add("guilty");
+        title.textContent = "حكم عليه القاضي ART: متلبّس رسمياً";
+        sub.textContent = `قرار القاضي ART صحيح مهما كان — نقض أصوات الشات (${gui} مقابل ${inn}).`;
+        if (quote) {
+          quote.textContent = `«${customNote || caseNote || "حكم عليه القاضي ART وقراره صحيح مهما كان، لا استئناف ولا اعتراض."}»`;
+        }
+      } else {
+        banner.classList.add("innocent");
+        title.textContent = "حكم عليه القاضي ART: طلع منها";
+        sub.textContent = `قرار القاضي ART صحيح مهما كان — برّأ الساحة (${inn} مقابل ${gui}).`;
+        if (quote) {
+          quote.textContent = `«${customNote || caseNote || "حكم عليه القاضي ART وقراره صحيح مهما كان، والملف قُفل."}»`;
+        }
+      }
+
+      showStamp("حكم عليه القاضي ART وقراره صحيح مهما كان");
+      banner.classList.add("show");
     }
 
     function issueFinalVerdict() {
       const banner = document.getElementById("verdictBanner");
       const title = document.getElementById("verdictTitle");
       const sub = document.getElementById("verdictSub");
+      const quote = document.getElementById("verdictQuote");
       if (!banner || !title || !sub) return;
 
-      const out = typeof inn !== "undefined" ? inn : 0;
-      const caught = typeof gui !== "undefined" ? gui : 0;
+      playGavelSound();
+      const customNote = getJudgeNote();
       const caseVerdict = cases[idx]?.verdict || "";
-
       banner.classList.remove("guilty", "innocent");
 
-      if (caught > out) {
+      if (gui > inn) {
         banner.classList.add("guilty");
         title.textContent = "الحكم النهائي: متلبّس رسمياً";
-        sub.textContent = `أغلبية الشات حسمت القضية (${caught} مقابل ${out}) — القرار غير قابل للطعن.`;
-      } else if (out > caught) {
+        sub.textContent = `أغلبية الشات حسمت القضية (${gui} مقابل ${inn}) — القرار غير قابل للطعن.`;
+      } else if (inn > gui) {
         banner.classList.add("innocent");
         title.textContent = "الحكم النهائي: طلع منها";
-        sub.textContent = `الشات برّأ الساحة (${out} مقابل ${caught}) — تسجّل في سجل النجاة.`;
+        sub.textContent = `الشات برّأ الساحة (${inn} مقابل ${gui}) — تسجّل في سجل النجاة.`;
       } else {
         title.textContent = "الحكم النهائي: تعادل ومحاولة إضافية";
-        sub.textContent = caseVerdict
-          ? `النتيجة متعادلة (${out} - ${caught}) — حكم القضية المسجل: ${caseVerdict}.`
-          : `النتيجة متعادلة (${out} - ${caught}) — القاضي يفتح جولة فاصلة.`;
+        sub.textContent = `النتيجة متعادلة (${inn} - ${gui}) — القاضي يفتح جولة فاصلة.`;
+      }
+
+      if (quote && (customNote || caseVerdict)) {
+        quote.textContent = `«${customNote || caseVerdict}»`;
       }
 
       banner.classList.add("show");
@@ -479,25 +669,53 @@
 
     function hideFinalVerdict() {
       const banner = document.getElementById("verdictBanner");
+      const quote = document.getElementById("verdictQuote");
+      if (quote) quote.textContent = "";
       if (banner) banner.classList.remove("show", "guilty", "innocent");
     }
 
     function addVote(side, amount) {
       if (side === "inn") inn += amount;
       if (side === "gui") gui += amount;
+      persistSession();
+      render();
+    }
+
+    function addSuspectVote(sIdx, amount) {
+      suspectVotes[sIdx] = (suspectVotes[sIdx] || 0) + amount;
+      persistSession();
+      render();
+    }
+
+    function cycleClue(i) {
+      const current = cases[idx];
+      if (!current || i >= current.clues.length) return;
+      const state = clueStates[i] || 0;
+      clueStates[i] = state === 0 ? 1 : 2;
+      playTone(state === 0 ? 420 : 620, state === 0 ? 520 : 780, 0.14, "sine", 0.18);
+      persistSession();
       render();
     }
 
     function revealClue() {
       const current = cases[idx];
-      if (!current || revealedClues >= current.clues.length) return;
-      revealedClues++;
+      if (!current) return;
+      const unrevealed = current.clues.findIndex((_, i) => (clueStates[i] || 0) === 0);
+      if (unrevealed !== -1) {
+        clueStates[unrevealed] = 1;
+      } else {
+        const uninspected = current.clues.findIndex((_, i) => (clueStates[i] || 0) === 1);
+        if (uninspected !== -1) clueStates[uninspected] = 2;
+      }
+      playGavelSound();
+      persistSession();
       render();
     }
 
     function revealSurprise() {
       surpriseShown = true;
-      playGavelSound();
+      playOverrideSound();
+      persistSession();
       render();
     }
 
@@ -505,6 +723,7 @@
       clearInterval(timerId);
       timerId = null;
       document.getElementById("timerBtn").textContent = "بدء العدّاد";
+      document.getElementById("timerBox").classList.remove("danger");
     }
 
     function toggleTimer() {
@@ -513,10 +732,16 @@
       document.getElementById("timerBtn").textContent = "إيقاف العدّاد";
       timerId = setInterval(() => {
         sec--;
-        document.getElementById("timerBox").textContent = sec;
+        const box = document.getElementById("timerBox");
+        box.textContent = sec;
+        if (sec <= 5 && sec > 0) {
+          box.classList.add("danger");
+          playTickSound();
+        }
+        persistSession();
         if (sec <= 0) {
           stopTimer();
-          playGavelSound();
+          playOverrideSound();
           showStamp("انتهى الوقت! الشات يحكم الآن.");
           issueFinalVerdict();
         }
@@ -528,16 +753,49 @@
       sec = 60;
       inn = 0;
       gui = 0;
-      revealedClues = 0;
+      suspectVotes = [0, 0, 0];
+      clueStates = [0, 0, 0];
       surpriseShown = false;
       document.getElementById("timerBox").textContent = sec;
       document.getElementById("stampBox").style.display = "none";
       hideFinalVerdict();
+      persistSession();
       render();
     }
 
     function nextCase() {
+      if (!cases.length) return;
       idx = (idx + 1) % cases.length;
+      resetRound();
+    }
+
+    function goToCase(newIdx) {
+      const n = parseInt(newIdx, 10);
+      if (isNaN(n) || n < 0 || n >= cases.length) return;
+      idx = n;
+      resetRound();
+    }
+
+    function duplicateCurrentCase() {
+      const current = cases[idx];
+      if (!current) return;
+      const copy = structuredClone(current);
+      copy.title = `${current.title} (نسخة)`;
+      cases.splice(idx + 1, 0, copy);
+      idx++;
+      persistCases();
+      resetRound();
+    }
+
+    function deleteCurrentCase() {
+      if (cases.length <= 1) {
+        alert("لا يمكن حذف آخر قضية، لازم تبقى قضية واحدة على الأقل.");
+        return;
+      }
+      if (!confirm(`متأكد تبي تحذف القضية: "${cases[idx].title}"؟`)) return;
+      cases.splice(idx, 1);
+      if (idx >= cases.length) idx = cases.length - 1;
+      persistCases();
       resetRound();
     }
 
@@ -546,32 +804,72 @@
       panel.style.display = panel.style.display === "none" ? "block" : "none";
     }
 
-    function openModal() {
+    function toggleObsMode() {
+      document.body.classList.toggle("obs-mode");
+      document.getElementById("obsBtn").textContent =
+        document.body.classList.contains("obs-mode") ? "خروج من OBS" : "وضع OBS";
+    }
+
+    function openNewModal() {
+      editIndex = null;
+      document.getElementById("modalTitle").textContent = "إضافة قضية جديدة أو تعديل JSON";
+      fTitle.value = fDesc.value = fSuspects.value = fClue1.value = fClue2.value = fClue3.value = fInspections.value = fSurprise.value = fVerdict.value = "";
+      document.getElementById("fJson").value = JSON.stringify(cases, null, 2);
+      document.getElementById("modalBackdrop").style.display = "grid";
+    }
+
+    function openEditModal() {
+      const c = cases[idx];
+      if (!c) return;
+      editIndex = idx;
+      document.getElementById("modalTitle").textContent = `تعديل القضية: ${c.title}`;
+      fTitle.value = c.title || "";
+      fDesc.value = c.desc || "";
+      fSuspects.value = (c.suspects || ["مشتبه 1", "مشتبه 2", "مشتبه 3"]).join("، ");
+      fClue1.value = c.clues?.[0] || "";
+      fClue2.value = c.clues?.[1] || "";
+      fClue3.value = c.clues?.[2] || "";
+      fInspections.value = (c.inspections || []).join(" | ");
+      fSurprise.value = c.surprise || "";
+      fVerdict.value = c.verdict || "";
       document.getElementById("fJson").value = JSON.stringify(cases, null, 2);
       document.getElementById("modalBackdrop").style.display = "grid";
     }
 
     function closeModal() {
       document.getElementById("modalBackdrop").style.display = "none";
+      editIndex = null;
     }
 
-    function saveNewCase() {
+    function saveCaseForm() {
       const title = fTitle.value.trim();
       if (!title) return;
-      cases.push({
+      const suspects = fSuspects.value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      while (suspects.length < 3) suspects.push(`مشتبه ${suspects.length + 1}`);
+
+      const inspections = fInspections.value.split("|").map(s => s.trim()).filter(Boolean);
+      const caseObj = {
         title,
-        desc: fDesc.value.trim() || "قضية مستعجلة من الشات",
+        desc: fDesc.value.trim() || "قضية تحقيق من البث",
+        suspects: suspects.slice(0, 3),
         clues: [
           fClue1.value.trim() || "دليل أولي",
           fClue2.value.trim() || "دليل ثاني",
           fClue3.value.trim() || "دليل ثالث"
         ],
+        inspections,
         surprise: fSurprise.value.trim() || "مفاجأة من البث",
-        verdict: fVerdict.value.trim() || "متلبّس رسمياً"
-      });
+        verdict: fVerdict.value.trim() || "حكم عليه القاضي ART وقراره صحيح مهما كان"
+      };
+
+      if (editIndex !== null) {
+        cases[editIndex] = caseObj;
+        idx = editIndex;
+      } else {
+        cases.push(caseObj);
+        idx = cases.length - 1;
+      }
       persistCases();
-      idx = cases.length - 1;
-      fTitle.value = fDesc.value = fClue1.value = fClue2.value = fClue3.value = fSurprise.value = fVerdict.value = "";
       closeModal();
       resetRound();
     }
@@ -606,20 +904,57 @@
     }
 
     function render() {
-      const current = cases[idx] || DEFAULT_CASES[0];
+      if (!cases.length) return;
+      const current = cases[idx] || cases[0];
+      const suspects = current.suspects || ["مشتبه 1", "مشتبه 2", "مشتبه 3"];
+
+      document.getElementById("timerBox").textContent = sec;
       document.getElementById("caseMeta").textContent = `القضية ${idx + 1} من ${cases.length}`;
-      document.getElementById("clueCount").textContent = `الأدلة: ${revealedClues}/${current.clues.length}`;
+      const revealedCount = current.clues.filter((_, i) => (clueStates[i] || 0) > 0).length;
+      document.getElementById("clueCount").textContent = `الأدلة: ${revealedCount}/${current.clues.length}`;
       document.getElementById("caseTitle").textContent = current.title;
       document.getElementById("caseDesc").textContent = current.desc;
 
       const cluesGrid = document.getElementById("cluesGrid");
       cluesGrid.innerHTML = "";
       current.clues.forEach((clue, i) => {
+        const state = clueStates[i] || 0;
         const el = document.createElement("div");
-        const isShown = i < revealedClues;
-        el.className = `clue ${isShown ? "revealed" : ""}`;
-        el.textContent = isShown ? clue : `دليل مخفي #${i + 1}`;
+        el.className = `clue ${state > 0 ? "revealed" : ""} ${state === 2 ? "inspected" : ""}`;
+        el.onclick = () => cycleClue(i);
+
+        const tag = document.createElement("div");
+        tag.className = "clue-tag";
+        const body = document.createElement("div");
+
+        if (state === 0) {
+          tag.textContent = `دليل مخفي #${i + 1}`;
+          body.textContent = "اضغط لكشف الدليل الأولي";
+        } else if (state === 1) {
+          tag.textContent = "ظاهر — اضغط للفحص";
+          body.textContent = clue;
+        } else {
+          tag.textContent = "نتيجة الفحص العميق";
+          body.textContent = current.inspections?.[i] || `فحص إضافي: ${clue}`;
+        }
+
+        el.append(tag, body);
         cluesGrid.appendChild(el);
+      });
+
+      const suspectsGrid = document.getElementById("suspectsGrid");
+      suspectsGrid.innerHTML = "";
+      const totalSuspectVotes = suspectVotes.reduce((a, b) => a + (b || 0), 0);
+      suspects.slice(0, 3).forEach((name, i) => {
+        const v = suspectVotes[i] || 0;
+        const pct = totalSuspectVotes ? Math.round((v / totalSuspectVotes) * 100) : 0;
+        const card = document.createElement("div");
+        card.className = "suspect-card";
+        card.innerHTML = `
+          <div class="suspect-head"><span>${i + 1}. ${name}</span><span>${v} (${pct}%)</span></div>
+          <div class="suspect-bar"><div class="suspect-fill" style="width:${pct}%"></div></div>
+        `;
+        suspectsGrid.appendChild(card);
       });
 
       const surpriseBox = document.getElementById("surpriseBox");
@@ -634,6 +969,18 @@
       const guiPct = total ? 100 - innPct : 50;
       document.getElementById("barInn").style.width = `${innPct}%`;
       document.getElementById("barGui").style.width = `${guiPct}%`;
+
+      const sel = document.getElementById("caseSelect");
+      if (sel) {
+        sel.innerHTML = "";
+        cases.forEach((c, i) => {
+          const opt = document.createElement("option");
+          opt.value = i;
+          opt.textContent = `${i + 1}. ${c.title}`;
+          if (i === idx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
     }
 
     render();
